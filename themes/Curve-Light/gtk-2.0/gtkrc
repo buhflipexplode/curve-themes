@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: 0BSD
+# Curve-Light (Daylight Paper) GTK-2.0 theme - engine-free clean flat styling
+
+gtk-color-scheme = "bg_color:#FFFFFF\nfg_color:#181416\nbase_color:#FAF7F8\ntext_color:#181416\nselected_bg_color:#C85656\nselected_fg_color:#FFFFFF\ntooltip_bg_color:#F2ECEE\ntooltip_fg_color:#181416\nsurface_color:#F2ECEE\nhover_color:#E8DFE2\nborder_color:#D9CDD1\nmuted_fg_color:#7A6A6F\nlink_color:#C85656"
+gtk-auto-mnemonics = 1
+gtk-primary-button-warps-slider = 1
+
+style "curve-light-default" {
+  xthickness = 1
+  ythickness = 1
+
+  GtkWidget::link-color = @link_color
+  GtkWidget::visited-link-color = "#93336A"
+  GtkWidget::focus-line-width = 1
+  GtkWidget::interior-focus = 1
+  GtkButton::child-displacement-x = 0
+  GtkButton::child-displacement-y = 0
+  GtkButton::default-border = { 0, 0, 0, 0 }
+  GtkRange::trough-border = 0
+  GtkRange::slider-width = 12
+  GtkScrollbar::min-slider-length = 32
+  GtkScrollbar::has-backward-stepper = 0
+  GtkScrollbar::has-forward-stepper = 0
+  GtkMenuBar::internal-padding = 2
+  GtkTreeView::even-row-color = @base_color
+  GtkTreeView::odd-row-color = "#F5EFF1"
+
+  fg[NORMAL]        = @fg_color
+  fg[PRELIGHT]      = @fg_color
+  fg[ACTIVE]        = @fg_color
+  fg[SELECTED]      = @selected_fg_color
+  fg[INSENSITIVE]   = @muted_fg_color
+
+  bg[NORMAL]        = @bg_color
+  bg[PRELIGHT]      = @hover_color
+  bg[ACTIVE]        = @surface_color
+  bg[SELECTED]      = @selected_bg_color
+  bg[INSENSITIVE]   = @bg_color
+
+  base[NORMAL]      = @base_color
+  base[PRELIGHT]    = @hover_color
+  base[ACTIVE]      = @selected_bg_color
+  base[SELECTED]    = @selected_bg_color
+  base[INSENSITIVE] = "#F5EFF1"
+
+  text[NORMAL]      = @text_color
+  text[PRELIGHT]    = @text_color
+  text[ACTIVE]      = @selected_fg_color
+  text[SELECTED]    = @selected_fg_color
+  text[INSENSITIVE] = @muted_fg_color
+}
+
+style "curve-light-surface" = "curve-light-default" {
+  xthickness = 2
+  ythickness = 2
+  bg[NORMAL]      = @surface_color
+  bg[PRELIGHT]    = @hover_color
+  bg[ACTIVE]      = @selected_bg_color
+  fg[ACTIVE]      = @selected_fg_color
+}
+
+style "curve-light-entry" = "curve-light-default" {
+  xthickness = 3
+  ythickness = 3
+  bg[NORMAL]   = @border_color
+  base[NORMAL] = @base_color
+  text[NORMAL] = @text_color
+}
+
+style "curve-light-menu" = "curve-light-default" {
+  xthickness = 2
+  ythickness = 2
+  bg[NORMAL]   = @surface_color
+  bg[PRELIGHT] = @selected_bg_color
+  fg[PRELIGHT] = @selected_fg_color
+}
+
+style "curve-light-tooltip" = "curve-light-default" {
+  xthickness = 4
+  ythickness = 4
+  bg[NORMAL] = @tooltip_bg_color
+  fg[NORMAL] = @tooltip_fg_color
+}
+
+class "GtkWidget"      style "curve-light-default"
+class "GtkButton"      style "curve-light-surface"
+class "GtkNotebook"    style "curve-light-surface"
+class "GtkToolbar"     style "curve-light-surface"
+class "GtkScrollbar"   style "curve-light-surface"
+class "GtkProgressBar" style "curve-light-surface"
+class "GtkEntry"       style "curve-light-entry"
+class "GtkSpinButton"  style "curve-light-entry"
+class "GtkMenuBar"     style "curve-light-menu"
+class "GtkMenu"        style "curve-light-menu"
+class "GtkMenuItem"    style "curve-light-menu"
+widget "gtk-tooltip*"  style "curve-light-tooltip"

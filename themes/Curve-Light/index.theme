@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Curve-Light
+Comment=Curve Linux Daylight Paper light theme with Coral accent
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Curve-Light
+MetacityTheme=Curve-Light
+IconTheme=Adwaita
+CursorTheme=Adwaita
+CursorSize=24
+ButtonLayout=appmenu:minimize,maximize,close

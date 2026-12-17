@@ -1,0 +1,268 @@
+/* SPDX-License-Identifier: 0BSD */
+/* Curve-Light (Daylight Paper) GTK-3.0 stylesheet */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+@define-color curve_window_bg #FFFFFF;
+@define-color curve_surface_bg #F2ECEE;
+@define-color curve_surface_hover #E8DFE2;
+@define-color curve_view_bg #FAF7F8;
+@define-color curve_border #D9CDD1;
+@define-color curve_fg #181416;
+@define-color curve_fg_secondary #54474B;
+@define-color curve_fg_muted #7A6A6F;
+@define-color curve_accent #C85656;
+@define-color curve_accent_hover #B44848;
+@define-color curve_on_accent #FFFFFF;
+
+/* Standard GTK 3 & Adwaita named colors */
+@define-color theme_bg_color #FFFFFF;
+@define-color theme_fg_color #181416;
+@define-color theme_base_color #FAF7F8;
+@define-color theme_text_color #181416;
+@define-color theme_selected_bg_color #C85656;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color insensitive_bg_color #F5EFF1;
+@define-color insensitive_fg_color #7A6A6F;
+@define-color insensitive_base_color #F5EFF1;
+@define-color theme_unfocused_bg_color #FFFFFF;
+@define-color theme_unfocused_fg_color #54474B;
+@define-color theme_unfocused_base_color #FAF7F8;
+@define-color theme_unfocused_text_color #181416;
+@define-color theme_unfocused_selected_bg_color #C85656;
+@define-color theme_unfocused_selected_fg_color #FFFFFF;
+@define-color borders #D9CDD1;
+@define-color unfocused_borders #E5DCDF;
+@define-color warning_color #B45309;
+@define-color error_color #B91C1C;
+@define-color success_color #15803D;
+@define-color content_view_bg #FAF7F8;
+@define-color text_view_bg #FAF7F8;
+
+/* Modern GTK / Handy / Adwaita cross-version tokens */
+@define-color window_bg_color #FFFFFF;
+@define-color window_fg_color #181416;
+@define-color view_bg_color #FAF7F8;
+@define-color view_fg_color #181416;
+@define-color headerbar_bg_color #F2ECEE;
+@define-color headerbar_fg_color #181416;
+@define-color headerbar_border_color #D9CDD1;
+@define-color headerbar_backdrop_color #FFFFFF;
+@define-color card_bg_color #F2ECEE;
+@define-color card_fg_color #181416;
+@define-color dialog_bg_color #FFFFFF;
+@define-color dialog_fg_color #181416;
+@define-color popover_bg_color #F2ECEE;
+@define-color popover_fg_color #181416;
+@define-color sidebar_bg_color #F2ECEE;
+@define-color sidebar_fg_color #181416;
+@define-color accent_bg_color #C85656;
+@define-color accent_fg_color #FFFFFF;
+@define-color accent_color #C85656;
+
+window,
+.background,
+dialog,
+messagedialog {
+  background-color: @curve_window_bg;
+  color: @curve_fg;
+}
+
+headerbar,
+.titlebar {
+  background-color: @curve_surface_bg;
+  background-image: none;
+  color: @curve_fg;
+  border-color: @curve_border;
+  box-shadow: none;
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  background-color: @curve_window_bg;
+  background-image: none;
+  color: @curve_fg_secondary;
+}
+
+menubar,
+toolbar,
+actionbar,
+searchbar {
+  background-color: @curve_surface_bg;
+  background-image: none;
+  color: @curve_fg;
+  border-color: @curve_border;
+}
+
+menu,
+.menu,
+.context-menu,
+popover,
+popover.background {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+  box-shadow: none;
+}
+
+menuitem:hover,
+modelbutton:hover {
+  background-color: @curve_accent;
+  color: @curve_on_accent;
+}
+
+entry,
+spinbutton,
+textview,
+textview text,
+.view,
+treeview.view {
+  background-color: @curve_view_bg;
+  color: @curve_fg;
+  border-color: @curve_border;
+  caret-color: @curve_accent;
+}
+
+entry:focus,
+spinbutton:focus {
+  border-color: @curve_accent;
+  box-shadow: inset 0 0 0 1px @curve_accent;
+}
+
+selection,
+entry selection,
+textview text selection,
+.view:selected,
+.view:selected:focus,
+treeview.view:selected,
+row:selected {
+  background-color: @curve_accent;
+  color: @curve_on_accent;
+}
+
+button {
+  background-color: @curve_surface_bg;
+  background-image: none;
+  color: @curve_fg;
+  border-color: @curve_border;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+button:hover {
+  background-color: @curve_surface_hover;
+  background-image: none;
+  border-color: @curve_border;
+}
+
+button:active,
+button:checked,
+button.suggested-action {
+  background-color: @curve_accent;
+  background-image: none;
+  color: @curve_on_accent;
+  border-color: @curve_accent;
+}
+
+button.suggested-action:hover {
+  background-color: @curve_accent_hover;
+  background-image: none;
+  color: @curve_on_accent;
+}
+
+button:disabled {
+  background-color: @curve_window_bg;
+  color: @curve_fg_muted;
+  border-color: @curve_border;
+}
+
+switch {
+  background-color: @curve_surface_bg;
+  border-color: @curve_border;
+}
+
+switch:checked {
+  background-color: @curve_accent;
+  border-color: @curve_accent;
+}
+
+switch slider {
+  background-color: @curve_window_bg;
+  background-image: none;
+  border-color: @curve_border;
+  box-shadow: none;
+}
+
+switch:checked slider {
+  background-color: @curve_on_accent;
+  border-color: @curve_on_accent;
+}
+
+check:checked,
+radio:checked {
+  background-color: @curve_accent;
+  background-image: none;
+  color: @curve_on_accent;
+  border-color: @curve_accent;
+}
+
+progressbar trough,
+scale trough {
+  background-color: @curve_surface_bg;
+  border-color: @curve_border;
+}
+
+progressbar progress,
+scale highlight {
+  background-color: @curve_accent;
+  background-image: none;
+  border-color: @curve_accent;
+}
+
+scale slider {
+  background-color: @curve_window_bg;
+  background-image: none;
+  border-color: @curve_accent;
+  box-shadow: none;
+}
+
+notebook > header {
+  background-color: @curve_surface_bg;
+  border-color: @curve_border;
+}
+
+notebook > header tab:checked {
+  background-color: @curve_window_bg;
+  box-shadow: inset 0 -2px 0 0 @curve_accent;
+}
+
+notebook > stack {
+  background-color: @curve_window_bg;
+}
+
+.sidebar,
+placessidebar,
+stacksidebar list {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border-color: @curve_border;
+}
+
+scrollbar slider {
+  background-color: alpha(@curve_fg, 0.25);
+}
+
+scrollbar slider:hover,
+scrollbar slider:active {
+  background-color: @curve_accent;
+}
+
+tooltip,
+tooltip.background {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+}
+
+separator {
+  background-color: @curve_border;
+}

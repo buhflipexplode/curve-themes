@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Curve-Dark
+Comment=Curve Linux Matte Dark theme with Coral accent
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Curve-Dark
+MetacityTheme=Curve-Dark
+IconTheme=Adwaita
+CursorTheme=Adwaita
+CursorSize=24
+ButtonLayout=appmenu:minimize,maximize,close

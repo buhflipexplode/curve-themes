@@ -1,0 +1,42 @@
+curve-themes
+
+Unified Matte Dark (Curve-Dark) and Daylight Paper (Curve-Light) desktop
+themes and live theme switcher for Curve Linux across GTK 2, GTK 3, GTK 4,
+libadwaita, Qt 5, Qt 6, foot, st, fuzzel, mako, and curvewm.
+
+Palettes
+- Curve-Dark (Matte Dark):
+  Window #181416, surface and headerbar #211B1E, entry and view #120F11,
+  border #32282B, primary text #F5ECEE, coral accent #EA8383 with #181416
+  text on solid coral.
+- Curve-Light (Daylight Paper):
+  Window #FFFFFF, surface and headerbar #F2ECEE, entry and view #FAF7F8,
+  border #D9CDD1, primary text #181416, coral accent #C85656 with #FFFFFF
+  text on solid coral.
+
+Contents
+- /usr/bin/curve-theme: unified live theme switcher supporting dark, light,
+  toggle, apply, and status commands.
+- /usr/share/themes/Curve-Dark and /usr/share/themes/Curve-Light: GTK 2.0
+  gtkrc, GTK 3.0 gtk.css and gtk-dark.css, GTK 4.0 and libadwaita gtk.css,
+  and index.theme definitions.
+- /usr/share/qt5ct/colors and /usr/share/qt6ct/colors: Curve-Dark.conf and
+  Curve-Light.conf Fusion palettes for Qt 5 and Qt 6 applications.
+- /usr/share/color-schemes: CurveDark.colors and CurveLight.colors palettes.
+- /usr/share/curve-themes: dark and light presets for foot, fuzzel, mako,
+  and kdeglobals.
+- /etc/profile.d/curve-themes.sh and /etc/gtk-2.0, /etc/gtk-3.0, /etc/gtk-4.0,
+  /etc/xdg/qt5ct, /etc/xdg/qt6ct system defaults configured without forcing
+  GTK_THEME so live dark and light switching works across running windows.
+
+Usage
+Run curve-theme dark, curve-theme light, or curve-theme toggle to switch all
+toolkits, open terminals, launchers, notifications, and window manager chrome
+immediately. Active theme state is stored in ~/.config/curve/theme.
+
+Build and Test
+Run make check to validate shell syntax and theme switching behavior, and
+make DESTDIR=/path/to/pkg PREFIX=/usr SYSCONFDIR=/etc install to package.
+
+License
+0BSD. See COPYING for full terms.

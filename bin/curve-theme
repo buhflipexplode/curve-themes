@@ -1,0 +1,426 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+#
+# curve-theme - Unified live dark/light theme switcher for Curve Linux.
+# Switches curvewm, curve-shell, foot, st, GTK 2/3/4/libadwaita, Qt 5/6,
+# kdeglobals, fuzzel, and mako simultaneously.
+set -eu
+
+ROOT="${CURVE_THEMES_ROOT:-}"
+SHARE_DIR="${ROOT}/usr/share"
+SYS_ETC="${ROOT}/etc"
+THEMES_DIR="${SHARE_DIR}/themes"
+CURVE_SHARE="${SHARE_DIR}/curve-themes"
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}"
+CURVE_CFG_DIR="${CONFIG_HOME}/curve"
+STATE_FILE="${CURVE_CFG_DIR}/theme"
+
+usage() {
+	cat <<'EOF'
+Usage: curve-theme {dark|light|toggle|apply|status}
+
+Commands:
+  dark    Switch desktop, terminals, GTK 2/3/4, and Qt 5/6 to Curve-Dark
+  light   Switch desktop, terminals, GTK 2/3/4, and Qt 5/6 to Curve-Light
+  toggle  Toggle between Curve-Dark and Curve-Light
+  apply   Re-apply the saved theme from ~/.config/curve/theme (default: dark)
+  status  Print the active theme mode (dark or light)
+EOF
+}
+
+read_current_mode() {
+	if [ -r "$STATE_FILE" ]; then
+		val=$(tr -d ' \t\r\n' <"$STATE_FILE" 2>/dev/null || printf '')
+		case "$val" in
+			dark|light)
+				printf '%s\n' "$val"
+				return 0
+				;;
+		esac
+	fi
+	if command -v curvewm-ctl >/dev/null 2>&1; then
+		wm_val=$(curvewm-ctl status 2>/dev/null | sed -n 's/^theme=//p' | head -n 1 || printf '')
+		case "$wm_val" in
+			dark|light)
+				printf '%s\n' "$wm_val"
+				return 0
+				;;
+		esac
+	fi
+	printf 'dark\n'
+}
+
+write_atomic() {
+	dest=$1
+	dir=$(dirname "$dest")
+	mkdir -p "$dir"
+	tmp="${dest}.tmp.$$"
+	cat >"$tmp"
+	chmod 0644 "$tmp" 2>/dev/null || :
+	mv -f "$tmp" "$dest"
+}
+
+symlink_atomic() {
+	target=$1
+	linkpath=$2
+	dir=$(dirname "$linkpath")
+	mkdir -p "$dir"
+	if [ -d "$linkpath" ] && [ ! -L "$linkpath" ]; then
+		return 0
+	fi
+	tmp="${linkpath}.tmp.$$"
+	rm -f "$tmp"
+	ln -s "$target" "$tmp"
+	mv -f "$tmp" "$linkpath"
+}
+
+is_managed_or_missing() {
+	f=$1
+	if [ ! -e "$f" ]; then
+		return 0
+	fi
+	grep -q 'Managed by curve-theme' "$f" 2>/dev/null
+}
+
+# Check whether PID (or one of its ancestors up to 12 hops) is foot or st.
+pid_has_terminal_ancestor() {
+	cur=$1
+	hops=0
+	while [ -n "$cur" ] && [ "$cur" -gt 1 ] 2>/dev/null && [ "$hops" -lt 12 ]; do
+		[ -r "/proc/$cur/comm" ] || return 1
+		IFS= read -r comm <"/proc/$cur/comm" || comm=""
+		case "$comm" in
+			foot|footclient|st)
+				return 0
+				;;
+		esac
+		[ -r "/proc/$cur/status" ] || return 1
+		ppid=$(awk '/^PPid:/ { print $2; exit }' "/proc/$cur/status" 2>/dev/null || printf '')
+		[ -n "$ppid" ] || return 1
+		cur=$ppid
+		hops=$((hops + 1))
+	done
+	return 1
+}
+
+build_osc_payload() {
+	mode=$1
+	esc=$(printf '\033')
+	bel=$(printf '\007')
+	if [ "$mode" = "light" ]; then
+		fg="#181416"
+		bg="#FAF7F8"
+		cur="#C85656"
+		set -- \
+			"#181416" "#C85656" "#15803D" "#B45309" \
+			"#6D4C5C" "#93336A" "#0F766E" "#54474B" \
+			"#7A6A6F" "#B44848" "#166534" "#92400E" \
+			"#583B49" "#7E2259" "#115E59" "#181416"
+	else
+		fg="#F5ECEE"
+		bg="#120F11"
+		cur="#EA8383"
+		set -- \
+			"#261E21" "#EA8383" "#86EFAC" "#FCD34D" \
+			"#C49A9E" "#D8A6C8" "#E2B0A8" "#E6D8DA" \
+			"#5C4B4E" "#F29A9A" "#A7F3C0" "#FDE68A" \
+			"#DEB5B9" "#EABFE0" "#F0CAC4" "#F5ECEE"
+	fi
+
+	out="${esc}]10;${fg}${bel}${esc}]11;${bg}${bel}${esc}]12;${cur}${bel}"
+	idx=0
+	for col in "$@"; do
+		out="${out}${esc}]4;${idx};${col}${bel}"
+		idx=$((idx + 1))
+	done
+	printf '%s' "$out"
+}
+
+update_terminals_live() {
+	mode=$1
+	uid=$(id -u)
+	sig="USR1"
+	[ "$mode" = "light" ] && sig="USR2"
+
+	osc=$(build_osc_payload "$mode")
+	seen_pts=" "
+
+	# Optional explicit PTY list hook for isolated headless testing
+	if [ -n "${CURVE_THEME_TEST_PTS:-}" ]; then
+		for pts in $CURVE_THEME_TEST_PTS; do
+			case "$pts" in
+				/dev/tty[0-9]*)
+					continue
+					;;
+			esac
+			if [ -w "$pts" ]; then
+				printf '%s' "$osc" >"$pts" 2>/dev/null || :
+			fi
+		done
+	fi
+
+	[ -d /proc ] || return 0
+	for pdir in /proc/[0-9]*; do
+		[ -d "$pdir" ] || continue
+		pid=${pdir#/proc/}
+		puid=$(stat -c %u "$pdir" 2>/dev/null || printf '')
+		[ "$puid" = "$uid" ] || continue
+
+		if [ -r "$pdir/comm" ]; then
+			IFS= read -r comm <"$pdir/comm" || comm=""
+			if [ "$comm" = "foot" ]; then
+				kill -s "$sig" "$pid" 2>/dev/null || :
+			fi
+		fi
+
+		for fd in 0 1 2; do
+			[ -L "$pdir/fd/$fd" ] || continue
+			tty_path=$(readlink "$pdir/fd/$fd" 2>/dev/null || printf '')
+			case "$tty_path" in
+				/dev/pts/[0-9]*)
+					case "$seen_pts" in
+						*" $tty_path "*)
+							continue
+							;;
+					esac
+					pts_owner=$(stat -c %u "$tty_path" 2>/dev/null || printf '')
+					[ "$pts_owner" = "$uid" ] || continue
+					if [ -w "$tty_path" ] && pid_has_terminal_ancestor "$pid"; then
+						seen_pts="${seen_pts}${tty_path} "
+						printf '%s' "$osc" >"$tty_path" 2>/dev/null || :
+					fi
+					;;
+			esac
+		done
+	done
+}
+
+signal_user_procs() {
+	target_comm=$1
+	sig=$2
+	uid=$(id -u)
+	[ -d /proc ] || return 0
+	for pdir in /proc/[0-9]*; do
+		[ -d "$pdir" ] || continue
+		pid=${pdir#/proc/}
+		puid=$(stat -c %u "$pdir" 2>/dev/null || printf '')
+		[ "$puid" = "$uid" ] || continue
+		[ -r "$pdir/comm" ] || continue
+		IFS= read -r comm <"$pdir/comm" || comm=""
+		if [ "$comm" = "$target_comm" ]; then
+			kill -s "$sig" "$pid" 2>/dev/null || :
+		fi
+	done
+}
+
+reload_mako_live() {
+	uid=$(id -u)
+	found_mako=0
+	pinned_etc=0
+	if [ -d /proc ]; then
+		for pdir in /proc/[0-9]*; do
+			[ -d "$pdir" ] || continue
+			pid=${pdir#/proc/}
+			puid=$(stat -c %u "$pdir" 2>/dev/null || printf '')
+			[ "$puid" = "$uid" ] || continue
+			[ -r "$pdir/comm" ] || continue
+			IFS= read -r comm <"$pdir/comm" || comm=""
+			if [ "$comm" = "mako" ]; then
+				found_mako=1
+				if tr '\000' ' ' <"$pdir/cmdline" 2>/dev/null | grep -q '/etc/xdg/mako/config'; then
+					pinned_etc=1
+					kill -TERM "$pid" 2>/dev/null || :
+				fi
+			fi
+		done
+	fi
+	if [ "$found_mako" -eq 1 ] && [ "$pinned_etc" -eq 0 ] && command -v makoctl >/dev/null 2>&1; then
+		makoctl reload >/dev/null 2>&1 || :
+	fi
+}
+
+apply_mode() {
+	mode=$1
+	if [ "$mode" = "light" ]; then
+		theme_name="Curve-Light"
+		prefer_dark=0
+		gsettings_scheme="prefer-light"
+	else
+		mode="dark"
+		theme_name="Curve-Dark"
+		prefer_dark=1
+		gsettings_scheme="prefer-dark"
+	fi
+
+	# 1. Persist active mode
+	printf '%s\n' "$mode" | write_atomic "$STATE_FILE"
+
+	# 2. Update curvewm and curve-shell immediately
+	if [ -z "$ROOT" ] && command -v curvewm-ctl >/dev/null 2>&1; then
+		curvewm-ctl theme "$mode" >/dev/null 2>&1 || :
+	fi
+
+	# 3. Update foot config for new terminals + live signal/OSC for open foot & st
+	if [ -r "${CURVE_SHARE}/foot-${mode}.ini" ]; then
+		write_atomic "${CURVE_CFG_DIR}/foot-theme.ini" <"${CURVE_SHARE}/foot-${mode}.ini"
+	fi
+	foot_user_ini="${CONFIG_HOME}/foot/foot.ini"
+	sys_foot_ini="${SYS_ETC}/xdg/foot/foot.ini"
+	[ -z "$ROOT" ] && sys_foot_ini="/etc/xdg/foot/foot.ini"
+	if is_managed_or_missing "$foot_user_ini"; then
+		write_atomic "$foot_user_ini" <<EOF
+# SPDX-License-Identifier: 0BSD
+# Managed by curve-theme
+include=${sys_foot_ini}
+include=${CURVE_CFG_DIR}/foot-theme.ini
+EOF
+	elif ! grep -q 'foot-theme\.ini' "$foot_user_ini" 2>/dev/null; then
+		{
+			printf 'include=%s\n' "${CURVE_CFG_DIR}/foot-theme.ini"
+			cat "$foot_user_ini"
+		} | write_atomic "$foot_user_ini"
+	fi
+	if [ -z "$ROOT" ] || [ -n "${CURVE_THEME_TEST_PTS:-}" ]; then
+		update_terminals_live "$mode"
+	fi
+
+	# 4. Update GTK-2, GTK-3, GTK-4, and libadwaita
+	gtk2_rc="${HOME:-/tmp}/.gtkrc-2.0"
+	gtk2_theme_rc="${THEMES_DIR}/${theme_name}/gtk-2.0/gtkrc"
+	[ -z "$ROOT" ] && gtk2_theme_rc="/usr/share/themes/${theme_name}/gtk-2.0/gtkrc"
+	if is_managed_or_missing "$gtk2_rc"; then
+		write_atomic "$gtk2_rc" <<EOF
+# Managed by curve-theme
+include "${gtk2_theme_rc}"
+gtk-theme-name = "${theme_name}"
+gtk-icon-theme-name = "Adwaita"
+gtk-font-name = "Inter 10"
+gtk-cursor-theme-name = "Adwaita"
+EOF
+	fi
+
+	for gtk_dir in gtk-3.0 gtk-4.0; do
+		settings_f="${CONFIG_HOME}/${gtk_dir}/settings.ini"
+		write_atomic "$settings_f" <<EOF
+# Managed by curve-theme
+[Settings]
+gtk-theme-name=${theme_name}
+gtk-application-prefer-dark-theme=${prefer_dark}
+gtk-icon-theme-name=Adwaita
+gtk-font-name=Inter 10
+gtk-cursor-theme-name=Adwaita
+gtk-cursor-theme-size=24
+gtk-enable-animations=1
+EOF
+		target_css="${THEMES_DIR}/${theme_name}/${gtk_dir}/gtk.css"
+		[ -z "$ROOT" ] && target_css="/usr/share/themes/${theme_name}/${gtk_dir}/gtk.css"
+		symlink_atomic "$target_css" "${CONFIG_HOME}/${gtk_dir}/gtk.css"
+	done
+
+	if [ -d "${CONFIG_HOME}/xsettingsd" ]; then
+		xset_f="${CONFIG_HOME}/xsettingsd/xsettingsd.conf"
+		if is_managed_or_missing "$xset_f"; then
+			write_atomic "$xset_f" <<EOF
+# Managed by curve-theme
+Net/ThemeName "${theme_name}"
+Net/IconThemeName "Adwaita"
+Gtk/CursorThemeName "Adwaita"
+Gtk/FontName "Inter 10"
+EOF
+		fi
+	fi
+
+	if [ -z "$ROOT" ]; then
+		if command -v gsettings >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+			gsettings set org.gnome.desktop.interface gtk-theme "$theme_name" >/dev/null 2>&1 || :
+			gsettings set org.gnome.desktop.interface color-scheme "$gsettings_scheme" >/dev/null 2>&1 || :
+		fi
+		signal_user_procs xsettingsd HUP
+	fi
+
+	# 5. Update Qt5ct, Qt6ct, and kdeglobals
+	qt5_scheme="${SHARE_DIR}/qt5ct/colors/${theme_name}.conf"
+	qt6_scheme="${SHARE_DIR}/qt6ct/colors/${theme_name}.conf"
+	[ -z "$ROOT" ] && qt5_scheme="/usr/share/qt5ct/colors/${theme_name}.conf"
+	[ -z "$ROOT" ] && qt6_scheme="/usr/share/qt6ct/colors/${theme_name}.conf"
+
+	write_atomic "${CONFIG_HOME}/qt5ct/qt5ct.conf" <<EOF
+[Appearance]
+color_scheme_path=${qt5_scheme}
+custom_palette=true
+icon_theme=Adwaita
+standard_dialogs=default
+style=Fusion
+
+[Fonts]
+fixed="JetBrains Mono,10,-1,5,50,0,0,0,0,0"
+general="Inter,10,-1,5,50,0,0,0,0,0"
+EOF
+
+	write_atomic "${CONFIG_HOME}/qt6ct/qt6ct.conf" <<EOF
+[Appearance]
+color_scheme_path=${qt6_scheme}
+custom_palette=true
+icon_theme=Adwaita
+standard_dialogs=default
+style=Fusion
+
+[Fonts]
+fixed="JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+general="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+EOF
+
+	if [ -r "${CURVE_SHARE}/kdeglobals-${mode}" ]; then
+		if is_managed_or_missing "${CONFIG_HOME}/kdeglobals"; then
+			write_atomic "${CONFIG_HOME}/kdeglobals" <"${CURVE_SHARE}/kdeglobals-${mode}"
+		fi
+	fi
+
+	# 6. Update fuzzel and mako
+	if [ -r "${CURVE_SHARE}/fuzzel-${mode}.ini" ]; then
+		if is_managed_or_missing "${CONFIG_HOME}/fuzzel/fuzzel.ini"; then
+			write_atomic "${CONFIG_HOME}/fuzzel/fuzzel.ini" <"${CURVE_SHARE}/fuzzel-${mode}.ini"
+		fi
+	fi
+	if [ -r "${CURVE_SHARE}/mako-${mode}.conf" ]; then
+		if is_managed_or_missing "${CONFIG_HOME}/mako/config"; then
+			write_atomic "${CONFIG_HOME}/mako/config" <"${CURVE_SHARE}/mako-${mode}.conf"
+		fi
+	fi
+	if [ -z "$ROOT" ]; then
+		reload_mako_live
+	fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+	dark)
+		apply_mode dark
+		;;
+	light)
+		apply_mode light
+		;;
+	toggle)
+		cur=$(read_current_mode)
+		if [ "$cur" = "light" ]; then
+			apply_mode dark
+		else
+			apply_mode light
+		fi
+		;;
+	apply)
+		cur=$(read_current_mode)
+		apply_mode "$cur"
+		;;
+	status)
+		read_current_mode
+		;;
+	-h|--help|help)
+		usage
+		;;
+	*)
+		usage >&2
+		exit 1
+		;;
+esac

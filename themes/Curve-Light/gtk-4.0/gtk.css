@@ -1,0 +1,307 @@
+/* SPDX-License-Identifier: 0BSD */
+/* Curve-Light (Daylight Paper) GTK-4.0 & libadwaita stylesheet */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-light.css");
+
+@define-color curve_window_bg #FFFFFF;
+@define-color curve_surface_bg #F2ECEE;
+@define-color curve_surface_hover #E8DFE2;
+@define-color curve_view_bg #FAF7F8;
+@define-color curve_border #D9CDD1;
+@define-color curve_fg #181416;
+@define-color curve_fg_secondary #54474B;
+@define-color curve_fg_muted #7A6A6F;
+@define-color curve_accent #C85656;
+@define-color curve_accent_hover #B44848;
+@define-color curve_on_accent #FFFFFF;
+
+/* libadwaita & GTK 4 named colors */
+@define-color accent_color #C85656;
+@define-color accent_bg_color #C85656;
+@define-color accent_fg_color #FFFFFF;
+@define-color destructive_color #B91C1C;
+@define-color destructive_bg_color #B91C1C;
+@define-color destructive_fg_color #FFFFFF;
+@define-color success_color #15803D;
+@define-color success_bg_color #15803D;
+@define-color success_fg_color #FFFFFF;
+@define-color warning_color #B45309;
+@define-color warning_bg_color #D97706;
+@define-color warning_fg_color #FFFFFF;
+@define-color error_color #B91C1C;
+@define-color error_bg_color #B91C1C;
+@define-color error_fg_color #FFFFFF;
+
+@define-color window_bg_color #FFFFFF;
+@define-color window_fg_color #181416;
+@define-color view_bg_color #FAF7F8;
+@define-color view_fg_color #181416;
+@define-color headerbar_bg_color #F2ECEE;
+@define-color headerbar_fg_color #181416;
+@define-color headerbar_border_color #D9CDD1;
+@define-color headerbar_backdrop_color #FFFFFF;
+@define-color headerbar_shade_color #D9CDD1;
+@define-color headerbar_darker_shade_color #D9CDD1;
+@define-color sidebar_bg_color #F2ECEE;
+@define-color sidebar_fg_color #181416;
+@define-color sidebar_backdrop_color #FFFFFF;
+@define-color sidebar_shade_color #D9CDD1;
+@define-color sidebar_border_color #D9CDD1;
+@define-color secondary_sidebar_bg_color #F7F4F5;
+@define-color secondary_sidebar_fg_color #181416;
+@define-color secondary_sidebar_backdrop_color #FFFFFF;
+@define-color secondary_sidebar_shade_color #D9CDD1;
+@define-color secondary_sidebar_border_color #D9CDD1;
+@define-color card_bg_color #F2ECEE;
+@define-color card_fg_color #181416;
+@define-color card_shade_color #D9CDD1;
+@define-color dialog_bg_color #FFFFFF;
+@define-color dialog_fg_color #181416;
+@define-color popover_bg_color #F2ECEE;
+@define-color popover_fg_color #181416;
+@define-color popover_shade_color #D9CDD1;
+@define-color thumbnail_bg_color #F2ECEE;
+@define-color thumbnail_fg_color #181416;
+@define-color shade_color #D9CDD1;
+@define-color scrollbar_outline_color #FFFFFF;
+
+/* Legacy GTK named colors for compatibility */
+@define-color theme_bg_color #FFFFFF;
+@define-color theme_fg_color #181416;
+@define-color theme_base_color #FAF7F8;
+@define-color theme_text_color #181416;
+@define-color theme_selected_bg_color #C85656;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color insensitive_bg_color #F5EFF1;
+@define-color insensitive_fg_color #7A6A6F;
+@define-color insensitive_base_color #F5EFF1;
+@define-color theme_unfocused_bg_color #FFFFFF;
+@define-color theme_unfocused_fg_color #54474B;
+@define-color theme_unfocused_base_color #FAF7F8;
+@define-color theme_unfocused_text_color #181416;
+@define-color theme_unfocused_selected_bg_color #C85656;
+@define-color theme_unfocused_selected_fg_color #FFFFFF;
+@define-color borders #D9CDD1;
+@define-color unfocused_borders #E5DCDF;
+
+:root {
+  --accent-color: #C85656;
+  --accent-bg-color: #C85656;
+  --accent-fg-color: #FFFFFF;
+  --window-bg-color: #FFFFFF;
+  --window-fg-color: #181416;
+  --view-bg-color: #FAF7F8;
+  --view-fg-color: #181416;
+  --headerbar-bg-color: #F2ECEE;
+  --headerbar-fg-color: #181416;
+  --headerbar-border-color: #D9CDD1;
+  --headerbar-backdrop-color: #FFFFFF;
+  --sidebar-bg-color: #F2ECEE;
+  --sidebar-fg-color: #181416;
+  --secondary-sidebar-bg-color: #F7F4F5;
+  --secondary-sidebar-fg-color: #181416;
+  --card-bg-color: #F2ECEE;
+  --card-fg-color: #181416;
+  --dialog-bg-color: #FFFFFF;
+  --dialog-fg-color: #181416;
+  --popover-bg-color: #F2ECEE;
+  --popover-fg-color: #181416;
+  --border-color: #D9CDD1;
+}
+
+window,
+.background,
+dialog {
+  background-color: @curve_window_bg;
+  color: @curve_fg;
+}
+
+headerbar,
+.titlebar {
+  background-color: @curve_surface_bg;
+  background-image: none;
+  color: @curve_fg;
+  border-bottom: 1px solid @curve_border;
+  box-shadow: none;
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  background-color: @curve_window_bg;
+  background-image: none;
+  color: @curve_fg_secondary;
+}
+
+popover > contents {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+  box-shadow: none;
+}
+
+popover modelbutton:hover,
+popover row:hover {
+  background-color: @curve_surface_hover;
+}
+
+entry,
+passwordentry,
+spinbutton,
+textview,
+textview > text,
+.view,
+listview,
+columnview,
+treeview.view {
+  background-color: @curve_view_bg;
+  color: @curve_fg;
+  border-color: @curve_border;
+  caret-color: @curve_accent;
+}
+
+entry:focus-within,
+spinbutton:focus-within {
+  border-color: @curve_accent;
+  outline-color: alpha(@curve_accent, 0.40);
+}
+
+selection,
+entry > text > selection,
+textview > text > selection,
+listview > row:selected,
+columnview > listview > row:selected,
+treeview.view:selected,
+row:selected {
+  background-color: @curve_accent;
+  color: @curve_on_accent;
+}
+
+button {
+  background-color: @curve_surface_bg;
+  background-image: none;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+  box-shadow: none;
+}
+
+button:hover {
+  background-color: @curve_surface_hover;
+  background-image: none;
+  border-color: @curve_border;
+}
+
+button:active,
+button:checked,
+button.suggested-action {
+  background-color: @curve_accent;
+  background-image: none;
+  color: @curve_on_accent;
+  border-color: @curve_accent;
+}
+
+button.suggested-action:hover {
+  background-color: @curve_accent_hover;
+  background-image: none;
+  color: @curve_on_accent;
+}
+
+button:disabled {
+  background-color: @curve_window_bg;
+  color: @curve_fg_muted;
+  border-color: @curve_border;
+}
+
+.card,
+boxed-list,
+list.boxed-list {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+}
+
+.navigation-sidebar,
+.sidebar {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+}
+
+switch {
+  background-color: @curve_surface_bg;
+  border: 1px solid @curve_border;
+}
+
+switch:checked {
+  background-color: @curve_accent;
+  border-color: @curve_accent;
+}
+
+switch > slider {
+  background-color: @curve_window_bg;
+  background-image: none;
+  box-shadow: none;
+}
+
+switch:checked > slider {
+  background-color: @curve_on_accent;
+}
+
+check:checked,
+radio:checked {
+  background-color: @curve_accent;
+  background-image: none;
+  color: @curve_on_accent;
+  border-color: @curve_accent;
+}
+
+progressbar > trough,
+scale > trough {
+  background-color: @curve_surface_bg;
+  border-color: @curve_border;
+}
+
+progressbar > trough > progress,
+scale > trough > highlight {
+  background-color: @curve_accent;
+  background-image: none;
+  border-color: @curve_accent;
+}
+
+scale > trough > slider {
+  background-color: @curve_window_bg;
+  background-image: none;
+  border: 1px solid @curve_accent;
+  box-shadow: none;
+}
+
+notebook > header {
+  background-color: @curve_surface_bg;
+  border-color: @curve_border;
+}
+
+notebook > header > tabs > tab:checked {
+  background-color: @curve_window_bg;
+  box-shadow: inset 0 -2px 0 0 @curve_accent;
+}
+
+notebook > stack {
+  background-color: @curve_window_bg;
+}
+
+scrollbar > range > trough > slider {
+  background-color: alpha(@curve_fg, 0.25);
+}
+
+scrollbar > range > trough > slider:hover,
+scrollbar > range > trough > slider:active {
+  background-color: @curve_accent;
+}
+
+tooltip,
+tooltip.background {
+  background-color: @curve_surface_bg;
+  color: @curve_fg;
+  border: 1px solid @curve_border;
+}
+
+separator {
+  background-color: @curve_border;
+}
