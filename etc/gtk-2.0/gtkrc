@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: 0BSD
 # Curve Linux default GTK-2.0 theme configuration
 gtk-theme-name = "Curve-Dark"
-gtk-icon-theme-name = "Adwaita"
+gtk-icon-theme-name = "Frost"
 gtk-font-name = "Inter 10"
 gtk-cursor-theme-name = "Adwaita"
 gtk-button-images = 0

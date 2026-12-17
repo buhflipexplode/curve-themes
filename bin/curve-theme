@@ -292,7 +292,7 @@ EOF
 # Managed by curve-theme
 include "${gtk2_theme_rc}"
 gtk-theme-name = "${theme_name}"
-gtk-icon-theme-name = "Adwaita"
+gtk-icon-theme-name = "Frost"
 gtk-font-name = "Inter 10"
 gtk-cursor-theme-name = "Adwaita"
 EOF
@@ -305,7 +305,7 @@ EOF
 [Settings]
 gtk-theme-name=${theme_name}
 gtk-application-prefer-dark-theme=0
-gtk-icon-theme-name=Adwaita
+gtk-icon-theme-name=Frost
 gtk-font-name=Inter 10
 gtk-cursor-theme-name=Adwaita
 gtk-cursor-theme-size=24
@@ -332,7 +332,7 @@ EOF
 			write_atomic "$xset_f" <<EOF
 # Managed by curve-theme
 Net/ThemeName "${theme_name}"
-Net/IconThemeName "Adwaita"
+Net/IconThemeName "Frost"
 Gtk/CursorThemeName "Adwaita"
 Gtk/FontName "Inter 10"
 EOF
@@ -340,9 +340,14 @@ EOF
 	fi
 
 	if [ -z "$ROOT" ]; then
-		if command -v gsettings >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-			gsettings set org.gnome.desktop.interface gtk-theme "$theme_name" >/dev/null 2>&1 || :
-			gsettings set org.gnome.desktop.interface color-scheme "$gsettings_scheme" >/dev/null 2>&1 || :
+		dbus_addr="${DBUS_SESSION_BUS_ADDRESS:-}"
+		if [ -z "$dbus_addr" ] && [ -S "/run/user/$(id -u)/bus" ]; then
+			dbus_addr="unix:path=/run/user/$(id -u)/bus"
+		fi
+		if command -v gsettings >/dev/null 2>&1 && [ -n "$dbus_addr" ]; then
+			DBUS_SESSION_BUS_ADDRESS="$dbus_addr" gsettings set org.gnome.desktop.interface gtk-theme "$theme_name" >/dev/null 2>&1 || :
+			DBUS_SESSION_BUS_ADDRESS="$dbus_addr" gsettings set org.gnome.desktop.interface icon-theme Frost >/dev/null 2>&1 || :
+			DBUS_SESSION_BUS_ADDRESS="$dbus_addr" gsettings set org.gnome.desktop.interface color-scheme "$gsettings_scheme" >/dev/null 2>&1 || :
 		fi
 		signal_user_procs xsettingsd HUP
 	fi
@@ -357,7 +362,7 @@ EOF
 [Appearance]
 color_scheme_path=${qt5_scheme}
 custom_palette=true
-icon_theme=Adwaita
+icon_theme=Frost
 standard_dialogs=default
 style=Fusion
 
@@ -370,7 +375,7 @@ EOF
 [Appearance]
 color_scheme_path=${qt6_scheme}
 custom_palette=true
-icon_theme=Adwaita
+icon_theme=Frost
 standard_dialogs=default
 style=Fusion
 

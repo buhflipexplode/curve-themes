@@ -33,18 +33,25 @@ st=$(run_ct status)
 run_ct light
 [ "$(run_ct status)" = "light" ] || { echo "FAIL: status after light" >&2; exit 1; }
 grep -q '^gtk-theme-name=Curve-Light$' "$CFG_DIR/gtk-3.0/settings.ini"
+grep -q '^gtk-icon-theme-name=Frost$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-application-prefer-dark-theme=0$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-theme-name=Curve-Light$' "$CFG_DIR/gtk-4.0/settings.ini"
+grep -q '^gtk-icon-theme-name=Frost$' "$CFG_DIR/gtk-4.0/settings.ini"
 [ ! -e "$CFG_DIR/gtk-4.0/gtk.css" ]
 [ ! -e "$CFG_DIR/gtk-3.0/gtk.css" ]
 grep -q 'Curve-Light' "$HOME_DIR/.gtkrc-2.0"
+grep -q '^gtk-icon-theme-name = "Frost"$' "$HOME_DIR/.gtkrc-2.0"
 grep -q 'Curve-Light\.conf' "$CFG_DIR/qt5ct/qt5ct.conf"
+grep -q '^icon_theme=Frost$' "$CFG_DIR/qt5ct/qt5ct.conf"
 grep -q '^custom_palette=true$' "$CFG_DIR/qt5ct/qt5ct.conf"
 grep -q 'Curve-Light\.conf' "$CFG_DIR/qt6ct/qt6ct.conf"
+grep -q '^icon_theme=Frost$' "$CFG_DIR/qt6ct/qt6ct.conf"
 grep -q '^custom_palette=true$' "$CFG_DIR/qt6ct/qt6ct.conf"
 grep -q '^ColorScheme=CurveLight$' "$CFG_DIR/kdeglobals"
+grep -q '^Theme=Frost$' "$CFG_DIR/kdeglobals"
 grep -q '^initial-color-theme=light$' "$CFG_DIR/curve/foot-theme.ini"
 grep -q '^background=ffffffff$' "$CFG_DIR/fuzzel/fuzzel.ini"
+grep -q '^icon-theme=Frost$' "$CFG_DIR/fuzzel/fuzzel.ini"
 grep -q '^background-color=#FFFFFF$' "$CFG_DIR/mako/config"
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]11;#FAF7F8$'
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]10;#181416$'
@@ -56,13 +63,28 @@ tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]4;1;#C85656$'
 run_ct toggle
 [ "$(run_ct status)" = "dark" ] || { echo "FAIL: status after toggle" >&2; exit 1; }
 grep -q '^gtk-theme-name=Curve-Dark$' "$CFG_DIR/gtk-3.0/settings.ini"
+grep -q '^gtk-icon-theme-name=Frost$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-application-prefer-dark-theme=0$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-theme-name=Curve-Dark$' "$CFG_DIR/gtk-4.0/settings.ini"
+grep -q '^gtk-icon-theme-name=Frost$' "$CFG_DIR/gtk-4.0/settings.ini"
+grep -q '^gtk-icon-theme-name = "Frost"$' "$HOME_DIR/.gtkrc-2.0"
 grep -q 'Curve-Dark\.conf' "$CFG_DIR/qt5ct/qt5ct.conf"
+grep -q '^icon_theme=Frost$' "$CFG_DIR/qt5ct/qt5ct.conf"
 grep -q 'Curve-Dark\.conf' "$CFG_DIR/qt6ct/qt6ct.conf"
+grep -q '^icon_theme=Frost$' "$CFG_DIR/qt6ct/qt6ct.conf"
 grep -q '^ColorScheme=CurveDark$' "$CFG_DIR/kdeglobals"
+grep -q '^Theme=Frost$' "$CFG_DIR/kdeglobals"
 grep -q '^initial-color-theme=dark$' "$CFG_DIR/curve/foot-theme.ini"
 grep -q '^background=181416ff$' "$CFG_DIR/fuzzel/fuzzel.ini"
+grep -q '^icon-theme=Frost$' "$CFG_DIR/fuzzel/fuzzel.ini"
+grep -q '^gtk-icon-theme-name = "Frost"$' "$STAGE/etc/gtk-2.0/gtkrc"
+grep -q '^gtk-icon-theme-name=Frost$' "$STAGE/etc/gtk-3.0/settings.ini"
+grep -q '^gtk-icon-theme-name=Frost$' "$STAGE/etc/gtk-4.0/settings.ini"
+grep -q '^icon_theme=Frost$' "$STAGE/etc/xdg/qt5ct/qt5ct.conf"
+grep -q '^icon_theme=Frost$' "$STAGE/etc/xdg/qt6ct/qt6ct.conf"
+grep -q '^Theme=Frost$' "$STAGE/etc/xdg/kdeglobals"
+grep -q '^IconTheme=Frost$' "$STAGE/usr/share/themes/Curve-Dark/index.theme"
+grep -q '^IconTheme=Frost$' "$STAGE/usr/share/themes/Curve-Light/index.theme"
 grep -q '^background-color=#181416$' "$CFG_DIR/mako/config"
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]11;#120F11$'
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]10;#F5ECEE$'

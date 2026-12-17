@@ -22,6 +22,7 @@ install:
 	install -Dm644 etc/gtk-4.0/settings.ini "$(DESTDIR)$(SYSCONFDIR)/gtk-4.0/settings.ini"
 	install -Dm644 etc/xdg/qt5ct/qt5ct.conf "$(DESTDIR)$(SYSCONFDIR)/xdg/qt5ct/qt5ct.conf"
 	install -Dm644 etc/xdg/qt6ct/qt6ct.conf "$(DESTDIR)$(SYSCONFDIR)/xdg/qt6ct/qt6ct.conf"
+	install -Dm644 etc/xdg/kdeglobals "$(DESTDIR)$(SYSCONFDIR)/xdg/kdeglobals"
 	for t in Curve-Dark Curve-Light; do \
 		install -Dm644 "themes/$$t/index.theme" "$(DESTDIR)$(DATADIR)/themes/$$t/index.theme"; \
 		install -Dm644 "themes/$$t/gtk-2.0/gtkrc" "$(DESTDIR)$(DATADIR)/themes/$$t/gtk-2.0/gtkrc"; \

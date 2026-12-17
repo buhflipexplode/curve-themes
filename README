@@ -2,7 +2,8 @@ curve-themes
 
 Unified Matte Dark (Curve-Dark) and Daylight Paper (Curve-Light) desktop
 themes and live theme switcher for Curve Linux across GTK 2, GTK 3, GTK 4,
-libadwaita, Qt 5, Qt 6, foot, st, fuzzel, mako, and curvewm.
+libadwaita, Qt 5, Qt 6, foot, st, fuzzel, mako, and curvewm, with Frost as
+the default system icon theme.
 
 Palettes
 - Curve-Dark (Matte Dark):

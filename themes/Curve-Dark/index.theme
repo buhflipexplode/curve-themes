@@ -7,7 +7,7 @@ Encoding=UTF-8
 [X-GNOME-Metatheme]
 GtkTheme=Curve-Dark
 MetacityTheme=Curve-Dark
-IconTheme=Adwaita
+IconTheme=Frost
 CursorTheme=Adwaita
 CursorSize=24
 ButtonLayout=appmenu:minimize,maximize,close
