@@ -35,8 +35,8 @@ run_ct light
 grep -q '^gtk-theme-name=Curve-Light$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-application-prefer-dark-theme=0$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-theme-name=Curve-Light$' "$CFG_DIR/gtk-4.0/settings.ini"
-[ -L "$CFG_DIR/gtk-4.0/gtk.css" ]
-[ -L "$CFG_DIR/gtk-3.0/gtk.css" ]
+[ ! -e "$CFG_DIR/gtk-4.0/gtk.css" ]
+[ ! -e "$CFG_DIR/gtk-3.0/gtk.css" ]
 grep -q 'Curve-Light' "$HOME_DIR/.gtkrc-2.0"
 grep -q 'Curve-Light\.conf' "$CFG_DIR/qt5ct/qt5ct.conf"
 grep -q '^custom_palette=true$' "$CFG_DIR/qt5ct/qt5ct.conf"
@@ -56,7 +56,7 @@ tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]4;1;#C85656$'
 run_ct toggle
 [ "$(run_ct status)" = "dark" ] || { echo "FAIL: status after toggle" >&2; exit 1; }
 grep -q '^gtk-theme-name=Curve-Dark$' "$CFG_DIR/gtk-3.0/settings.ini"
-grep -q '^gtk-application-prefer-dark-theme=1$' "$CFG_DIR/gtk-3.0/settings.ini"
+grep -q '^gtk-application-prefer-dark-theme=0$' "$CFG_DIR/gtk-3.0/settings.ini"
 grep -q '^gtk-theme-name=Curve-Dark$' "$CFG_DIR/gtk-4.0/settings.ini"
 grep -q 'Curve-Dark\.conf' "$CFG_DIR/qt5ct/qt5ct.conf"
 grep -q 'Curve-Dark\.conf' "$CFG_DIR/qt6ct/qt6ct.conf"

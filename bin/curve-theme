@@ -244,12 +244,10 @@ apply_mode() {
 	mode=$1
 	if [ "$mode" = "light" ]; then
 		theme_name="Curve-Light"
-		prefer_dark=0
 		gsettings_scheme="prefer-light"
 	else
 		mode="dark"
 		theme_name="Curve-Dark"
-		prefer_dark=1
 		gsettings_scheme="prefer-dark"
 	fi
 
@@ -306,16 +304,26 @@ EOF
 # Managed by curve-theme
 [Settings]
 gtk-theme-name=${theme_name}
-gtk-application-prefer-dark-theme=${prefer_dark}
+gtk-application-prefer-dark-theme=0
 gtk-icon-theme-name=Adwaita
 gtk-font-name=Inter 10
 gtk-cursor-theme-name=Adwaita
 gtk-cursor-theme-size=24
 gtk-enable-animations=1
 EOF
-		target_css="${THEMES_DIR}/${theme_name}/${gtk_dir}/gtk.css"
-		[ -z "$ROOT" ] && target_css="/usr/share/themes/${theme_name}/${gtk_dir}/gtk.css"
-		symlink_atomic "$target_css" "${CONFIG_HOME}/${gtk_dir}/gtk.css"
+		user_css="${CONFIG_HOME}/${gtk_dir}/gtk.css"
+		if [ "${CURVE_THEME_GTK_USER_CSS:-0}" = "1" ] && [ "$gtk_dir" = "gtk-4.0" ]; then
+			target_css="${THEMES_DIR}/${theme_name}/${gtk_dir}/gtk.css"
+			[ -z "$ROOT" ] && target_css="/usr/share/themes/${theme_name}/${gtk_dir}/gtk.css"
+			symlink_atomic "$target_css" "$user_css"
+		elif [ -L "$user_css" ]; then
+			lnk=$(readlink "$user_css" 2>/dev/null || printf '')
+			case "$lnk" in
+				*/themes/Curve-Dark/*|*/themes/Curve-Light/*)
+					rm -f "$user_css"
+					;;
+			esac
+		fi
 	done
 
 	if [ -d "${CONFIG_HOME}/xsettingsd" ]; then

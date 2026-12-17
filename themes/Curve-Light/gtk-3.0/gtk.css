@@ -129,12 +129,17 @@ spinbutton:focus {
 }
 
 selection,
+selection:focus,
 entry selection,
+entry selection:focus,
 textview text selection,
+textview text selection:focus,
 .view:selected,
 .view:selected:focus,
 treeview.view:selected,
-row:selected {
+treeview.view:selected:focus,
+row:selected,
+row:selected:focus {
   background-color: @curve_accent;
   color: @curve_on_accent;
 }
@@ -156,17 +161,23 @@ button:hover {
 
 button:active,
 button:checked,
-button.suggested-action {
+button.suggested-action,
+button.suggested-action:not(:disabled),
+button.suggested-action:backdrop {
   background-color: @curve_accent;
-  background-image: none;
+  background-image: image(@curve_accent);
   color: @curve_on_accent;
   border-color: @curve_accent;
+  box-shadow: none;
+  text-shadow: none;
 }
 
-button.suggested-action:hover {
+button.suggested-action:hover,
+button.suggested-action:not(:disabled):hover {
   background-color: @curve_accent_hover;
-  background-image: none;
+  background-image: image(@curve_accent_hover);
   color: @curve_on_accent;
+  border-color: @curve_accent_hover;
 }
 
 button:disabled {

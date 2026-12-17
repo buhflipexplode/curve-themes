@@ -165,8 +165,13 @@ spinbutton:focus-within {
 }
 
 selection,
+selection:focus-within,
+text > selection,
+text > selection:focus-within,
 entry > text > selection,
+entry > text > selection:focus-within,
 textview > text > selection,
+textview > text > selection:focus-within,
 listview > row:selected,
 columnview > listview > row:selected,
 treeview.view:selected,
