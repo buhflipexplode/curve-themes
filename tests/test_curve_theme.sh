@@ -91,10 +91,12 @@ tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]10;#F5ECEE$'
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]12;#EA8383$'
 tr '\033\007' 'E\n' <"$PTS_CAPTURE" | grep -q 'E\]4;1;#EA8383$'
 
-# 4. Verify profile.d script never exports GTK_THEME
-unset GTK_THEME QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
+# 4. Verify profile.d script never exports GTK_THEME and defaults XCURSOR_THEME/XCURSOR_SIZE
+unset GTK_THEME QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE XCURSOR_THEME XCURSOR_SIZE
 . "$STAGE/etc/profile.d/curve-themes.sh"
 [ -z "${GTK_THEME:-}" ] || { echo "FAIL: GTK_THEME must not be set" >&2; exit 1; }
+[ "${XCURSOR_THEME:-}" = "Adwaita" ] || { echo "FAIL: XCURSOR_THEME expected Adwaita, got ${XCURSOR_THEME:-}" >&2; exit 1; }
+[ "${XCURSOR_SIZE:-}" = "24" ] || { echo "FAIL: XCURSOR_SIZE expected 24, got ${XCURSOR_SIZE:-}" >&2; exit 1; }
 
 # 5. Verify README has zero backticks
 if grep -q '`' "$SRC_DIR/README"; then
